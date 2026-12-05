@@ -65,6 +65,10 @@ body.is-home .topbar.clear .nav a:not(.btn) { color:rgba(255,255,255,0.88); }
 @media (max-width:640px) { .nav a.secondary { display:none; } .nav { overflow:visible; } }
 footer.site nav { display:flex; flex-wrap:wrap; gap:0.25rem 1rem; margin-top:0.5rem; }
 footer.site a { color:var(--blue); }
+/* On phones the footer holds most of the navigation, so its text is read, not glanced at,
+   and each link is a full tap target: 15px text, 44px tall */
+footer.site div { font-size:0.9375rem; }
+@media (max-width:640px) { footer.site nav { gap:0 1.25rem; } footer.site nav a { min-height:44px; display:inline-flex; align-items:center; } }
 .split aside a:not(.btn) { color:var(--blue); text-decoration:none; font-weight:600; min-height:32px; display:inline-flex; align-items:center; }
 .split aside a:not(.btn):hover { text-decoration:underline; }
 .aside-rule { display:block; border-top:1px solid var(--line); margin:0.25rem 0; }

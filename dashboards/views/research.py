@@ -27,6 +27,7 @@ from dashboards.ui.components import (
     one_line,
     page_header,
     risk_cards,
+    scroll_here,
     stat_tiles,
 )
 from dashboards.ui.wallet import wallet_connect, wallet_pay
@@ -97,6 +98,7 @@ def _fetch(token):
     # The monitor's test visits are not people researching
     if MONITOR_AGENT not in (st.context.headers.get("User-Agent") or ""):
         count_search(analysis["token"], "research", (analysis["data_summary"].get("token_info") or {}).get("name"))
+    return True
 
 
 def _display_name(analysis):
@@ -324,6 +326,8 @@ def _payment_gate(analysis, model):
         if payment:
             paid[token] = {"payment": payment, "tx_hash": tx_hash, "email": email}
             slot.empty()
+            # The wallet step above has just gone, so bring the confirmation and the progress into view
+            scroll_here("payment-confirmed")
             notice("Payment confirmed", f"{payment['amount_decimal']} {payment['asset_symbol']} on "
                    f"{payment['chain_name']}. Your write-up is being written now and takes a few minutes; "
                    "keep this page open.")
@@ -433,6 +437,7 @@ def render():
 
     token = choose_chain()
     fetch, want_ai = _offers(token)
+    fetched = False
     if fetch or want_ai:
         if not is_valid_query(token):
             st.error("Type the blockchain's full name, for example Celestia or Cardano, using letters, digits "
@@ -440,13 +445,18 @@ def render():
         else:
             # The write-up is built from the fetched data, so both buttons fetch first
             st.session_state["ai_step"] = "top" if want_ai else None
-            _fetch(token)
+            # The progress and the results appear here, below both cards
+            scroll_here("progress")
+            fetched = _fetch(token)
 
     analysis = st.session_state.get("analysis")
     if not analysis:
         return
 
     st.divider()
+    if fetched:
+        # Then to what was fetched: the payment step when the write-up was asked for, else the data
+        scroll_here("results")
     if st.session_state.get("ai_step") == "top":
         # Asked for the write-up: put the payment first, the free data under it
         _ai_section(analysis)
@@ -475,6 +485,7 @@ def render():
 
     st.subheader("Save the report")
     col_data, col_ai = st.columns(2, border=True)
+    scroll_to_ai = False
     with col_data:
         st.markdown("**Data-only report**")
         st.caption("Built by code from the data above. Free, and no AI is involved.")
@@ -489,5 +500,8 @@ def render():
         elif st.button("Get the AI write-up", type="primary", use_container_width=True,
                        disabled=bool(_ai_availability()), key="want_ai_bottom"):
             st.session_state["ai_step"] = "bottom"
+            scroll_to_ai = True
     if st.session_state.get("ai_step") == "bottom":
+        if scroll_to_ai:
+            scroll_here("write-up")
         _ai_section(analysis)
