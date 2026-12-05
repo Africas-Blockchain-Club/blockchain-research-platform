@@ -54,21 +54,22 @@ def scroll_here(name):
         # A later spot (the results after the progress) takes over from this one
         "window.brpScrollSpot = id;"
         "function stop() { stopped = true; }"
-        # The visitor scrolling or tapping takes over at once
+        # The visitor scrolling, tapping or pressing a key takes over at once
         'window.addEventListener("wheel", stop, {once: true, passive: true});'
         'window.addEventListener("touchstart", stop, {once: true, passive: true});'
         'window.addEventListener("keydown", stop, {once: true});'
+        # A press on the scrollbar, on a computer
+        'window.addEventListener("mousedown", stop, {once: true});'
         "function go() {"
         "  var el = document.getElementById(id);"
         "  if (stopped || !el || window.brpScrollSpot !== id) return;"
         "  var top = el.getBoundingClientRect().top;"
-        "  if (top < 0 || top > window.innerHeight * 0.4) {"
-        '    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;'
-        '    el.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"});'
-        "  }"
-        # What follows the spot may still be arriving and the page too short to
-        # scroll that far, so look again a few times in the first two seconds
-        "  if (++tries < 4) setTimeout(go, 500);"
+        "  if (top >= 0 && top <= window.innerHeight * 0.4) return;"
+        '  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;'
+        '  el.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"});'
+        # What follows the spot may still be arriving, leaving the page too short
+        # to scroll that far, so keep trying for up to eight seconds
+        "  if (++tries < 16) setTimeout(go, 500);"
         "}"
         "go();"
         "})();</script>",
