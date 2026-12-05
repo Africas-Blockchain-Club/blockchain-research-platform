@@ -18,6 +18,7 @@ The dashboard follows the ABC front-end standard (October 2026), adapted to Stre
 | Motion | Sections fade and rise once; nothing loops; `prefers-reduced-motion` turns it off |
 | Navigation follows the job | Home, Research a token, Reports, Attack cost, How it works |
 | One view at a time | A report opens with summary tiles, then one tab per phase, opening on Risk checks |
+| What a tap does is in view | On a phone the offer cards stack, so a fetch scrolls to its progress box and then to the results or the payment step (`scroll_here` in `dashboards/ui/components.py`). It never scrolls when the spot is already in view, gives way the moment the visitor scrolls or taps, and jumps instead of gliding with reduced motion |
 | Errors stay on screen | Every failure shows what happened and what to do next, and is logged |
 | Every dependency has an off switch | AI, payments, email, screenshots: see `config.py` and `.env.example` |
 | Build stamp | `BUILD` in `config.py`, shown in the footer |

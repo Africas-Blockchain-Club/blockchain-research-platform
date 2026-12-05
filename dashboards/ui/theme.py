@@ -115,6 +115,11 @@ header[data-testid="stHeader"] {
 [data-testid="stMarkdownContainer"] th { font-size:0.8125rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--subtle); }
 [data-testid="stMarkdownContainer"] blockquote { border-left:3px solid var(--blue); background:var(--wash); padding:0.75rem 1rem; border-radius:0 12px 12px 0; color:var(--text); }
 
+/* Where a tap scrolls to: clear of Streamlit's fixed top bar */
+.brp-scroll-spot { scroll-margin-top:4.5rem; }
+/* The spot is empty, so it takes none of the column's 1rem gap between blocks */
+[data-testid="stElementContainer"]:has(.brp-scroll-spot) { margin-bottom:-1rem; }
+
 /* Shared components */
 .brp-kicker { font-size:0.75rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--subtle); }
 .brp-head { display:grid; gap:0.4rem; margin:0.5rem 0 1rem; }
@@ -167,7 +172,7 @@ header[data-testid="stHeader"] {
 .brp-offer .brp-meta { font-size:0.875rem; color:var(--subtle); }
 .brp-offer ul { margin:0; padding-left:1.2rem; display:grid; gap:0.3rem; font-size:0.9375rem; }
 .brp-footer { border-top:1px solid var(--line); margin-top:3rem; padding-top:1.25rem; display:grid; gap:0.4rem;
-  font-size:0.875rem; color:var(--subtle); }
+  font-size:0.9375rem; color:var(--subtle); }
 .brp-footer p { margin:0; }
 .brp-footer a { color:var(--blue); }
 

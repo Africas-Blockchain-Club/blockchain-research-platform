@@ -2,6 +2,12 @@
 
 All notable changes, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are build numbers (shown in the footer of every page).
 
+## 2026.12.05-1
+
+### Fixed
+- On a phone, tapping "Fetch the free data" or "Get the AI write-up" seemed to do nothing: the two cards stack, so the progress box and the results appeared below the screen. The page now scrolls to the progress box when the fetch starts and to the results (or the payment step) when they are ready, and to the confirmation once a payment verifies. It does not scroll when the spot is already in view, stops at once if the visitor scrolls or taps, and jumps instead of gliding with reduced motion. Test: `tests/test_research_fetch.py`.
+- On phones the footer holds most of the navigation, but its links were 21 pixels tall in 13 pixel text. They are now 44 pixels tall. Footer text is now 15 pixels on every page, the research app's included.
+
 ## 2026.10.29-3
 
 ### Changed
