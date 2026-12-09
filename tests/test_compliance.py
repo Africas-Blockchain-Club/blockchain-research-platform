@@ -86,13 +86,14 @@ def test_quoted_headlines_are_not_the_platforms_voice():
 def test_audit_gate_accepts_only_the_reviewed_pillow_advisories():
     import datetime
 
-    from scripts.audit_gate import judge
+    from scripts.audit_gate import REVIEW_BY, judge
 
     report = {"dependencies": [
         {"name": "pillow", "version": "12.3.0", "vulns": [{"id": "CVE-X", "fix_versions": ["13.0.0"]}]},
         {"name": "requests", "version": "2.0.0", "vulns": [{"id": "CVE-Y", "fix_versions": ["2.1.0"]}]},
     ]}
-    accepted, failing = judge(report, datetime.date(2026, 10, 22))
+    day = datetime.timedelta(days=1)
+    accepted, failing = judge(report, REVIEW_BY - day)
     assert [a.split()[2] for a in accepted] == ["CVE-X"] and [f.split()[2] for f in failing] == ["CVE-Y"]
     # After the review date the exception stops passing, so it is looked at again
-    assert len(judge(report, datetime.date(2026, 11, 1))[1]) == 2
+    assert len(judge(report, REVIEW_BY + day)[1]) == 2
