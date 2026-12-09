@@ -2,7 +2,7 @@
 name = "blockchain-research-platform"
 version = "2026.10.18"
 description = "Educational token research: public data, rule-based risk checks, and reports that teach how to read them. Not financial advice."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -10,7 +10,7 @@ addopts = "-q"
 
 [tool.ruff]
 line-length = 120
-target-version = "py310"
+target-version = "py311"
 extend-exclude = ["teaching", "x402", ".venv", "venv"]
 
 [tool.ruff.lint]
