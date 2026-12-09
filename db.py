@@ -94,6 +94,23 @@ searches = Table(
 )
 Index("idx_searches_created", searches.c.created_at)
 
+# The "Have your say" survey. Anonymous unless the person gives an email address
+# and ticks the consent box; school learners are never asked for one (POPIA treats
+# a child's details as needing a parent's consent). No IP address is stored.
+survey_responses = Table(
+    "survey_responses",
+    metadata,
+    Column("id", _PK, primary_key=True, autoincrement=True),
+    Column("role", String, nullable=False),
+    Column("uses", Text, nullable=False),  # JSON list of choices
+    Column("features", Text, nullable=False),  # JSON list of choices
+    Column("feature_idea", Text),
+    Column("price_band", String, nullable=False),
+    Column("payment_methods", Text, nullable=False),  # JSON list of choices
+    Column("email", String),
+    Column("created_at", TIMESTAMP(timezone=True), nullable=False, server_default=func.now()),
+)
+
 _engine = None
 
 
@@ -272,3 +289,26 @@ def report_exists_for_payment(payment_id):
     with get_engine().connect() as conn:
         row = conn.execute(select(reports.c.id).where(reports.c.payment_id == payment_id).limit(1)).first()
         return row is not None
+
+
+def record_survey_response(role, uses, features, feature_idea, price_band, payment_methods, email=None):
+    """Store one survey answer. Lists are stored as JSON; email only when consented
+    (the page decides that, see dashboards/views/survey.py)."""
+    import json
+
+    with get_engine().begin() as conn:
+        conn.execute(insert(survey_responses).values(
+            role=role, uses=json.dumps(uses), features=json.dumps(features),
+            feature_idea=feature_idea or None, price_band=price_band,
+            payment_methods=json.dumps(payment_methods), email=email or None,
+        ))
+
+
+def survey_rows():
+    """Every survey answer, oldest first, with the lists decoded."""
+    import json
+
+    with get_engine().connect() as conn:
+        rows = conn.execute(select(survey_responses).order_by(survey_responses.c.id)).mappings().all()
+    return [dict(r, uses=json.loads(r["uses"]), features=json.loads(r["features"]),
+                 payment_methods=json.loads(r["payment_methods"])) for r in rows]
