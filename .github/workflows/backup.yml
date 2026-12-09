@@ -34,6 +34,12 @@ jobs:
         with:
           python-version: "3.12"
       - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
+        # flyctl 0.5.23 and later (from 2 December 2026) open SSH through Fly's token gateway,
+        # which refuses the SSH-only token: "token not authorized for wireguard access".
+        # 0.5.22 still connects. Pinned until a newer flyctl works with an SSH token again;
+        # the backup failing again is the signal to look.
+        with:
+          version: 0.5.22
 
       - name: Check the secrets are set
         env:
