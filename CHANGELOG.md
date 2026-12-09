@@ -5,7 +5,7 @@ All notable changes, newest first. The format follows [Keep a Changelog](https:/
 ## 2026.12.09-1
 
 ### Added
-- "Have your say" (`/app/survey`, linked in every footer): five questions on who people are, what they would use the platform for, which features they would pay for, what they would pay a month and how they would pay, plus a feature idea in their own words. It decides what a subscription offers before one is built. Anonymous by default: an email address is kept only when the person ticks the consent box, a school learner is never asked for one (POPIA, the Protection of Personal Information Act, needs a parent's consent for a child's details), and no IP address is stored. `scripts/survey_report.py` prints the counts and ideas, read-only; email addresses only with `--emails`. Tests: `tests/test_survey.py`.
+- "Have your say" (`/app/survey`, in the app's top bar and the site footer): five questions on who people are, what they would use the platform for, which features they would pay for, what they would pay a month and how they would pay, plus a feature idea in their own words. It decides what a subscription offers before one is built. Anonymous by default: an email address is kept only when the person ticks the consent box, a school learner is never asked for one (POPIA, the Protection of Personal Information Act, needs a parent's consent for a child's details), and no IP address is stored (the limit of three answers an hour from one network keeps only a salted hash, in memory). `scripts/survey_report.py` prints the counts and ideas, read-only; email addresses only with `--emails`. Tests: `tests/test_survey.py`.
 
 ## 2026.12.05-1
 

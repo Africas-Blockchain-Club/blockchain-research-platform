@@ -1,7 +1,9 @@
 """
 What the "Have your say" survey says so far: a count for every choice, then the
 feature ideas in people's own words. Read-only. Email addresses are left out
-unless --emails is given, and are only there for people who ticked the box.
+unless --emails is given, and are only there for people who ticked the box
+agreeing to one email when paid features open. Send that one email, then delete
+the addresses: they were given for nothing else.
 
 On the live machine:
   fly ssh console --app blockchain-research-platform -C "sh -c 'cd /app && python scripts/survey_report.py'"
@@ -47,7 +49,7 @@ def main(argv):
     for idea in ideas:
         print(f"  - {idea}")
     if "--emails" in argv:
-        emails = sorted({r["email"] for r in rows if r["email"]})
+        emails = sorted({r["email"].lower() for r in rows if r["email"]})
         print(f"\nConsented email addresses ({len(emails)})")
         for email in emails:
             print(f"  {email}")

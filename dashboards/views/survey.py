@@ -5,9 +5,16 @@ subscription is built.
 Anonymous by default. An email address is kept only when the person gives one
 and ticks the consent box, and a school learner is never asked for one: POPIA
 (the Protection of Personal Information Act) needs a parent's or guardian's
-consent for a child's personal information. No IP address is stored.
+consent for a child's personal information. No IP address is stored: the limit
+on answers per visitor keeps only a salted hash, in memory.
+
+The counts are a guide, not a vote: one person can still answer from two networks.
 """
+import hashlib
 import logging
+import time
+import unicodedata
+from collections import defaultdict, deque
 
 import streamlit as st
 
@@ -19,6 +26,11 @@ log = logging.getLogger(__name__)
 # Shared by every visitor; enough for a busy workshop, too few for a script flooding the table
 ANSWERS = Window(30, 60)
 IDEA_MAX = 500
+# One device or network answering again and again would skew the counts this survey
+# exists to settle. Held in memory only, keyed by a salted hash, so no address is stored.
+PER_VISITOR, PER_VISITOR_SECONDS = 3, 3600
+_SALT = hashlib.sha256(str(time.time_ns()).encode()).hexdigest()
+_seen = defaultdict(deque)
 
 SCHOOL_LEARNER = "School learner"
 ROLES = (SCHOOL_LEARNER, "University or college student", "Working", "Teacher or lecturer", "Something else")
@@ -47,6 +59,40 @@ PAYMENTS = (
 )
 
 
+def _plain(text):
+    """Text as typed, without control characters (which could rewrite the operator's
+    terminal when the report is printed); line breaks are kept."""
+    return "".join(c for c in text if c == "\n" or unicodedata.category(c)[0] != "C")
+
+
+def visitor_allowed(client_ip, now=None):
+    """At most PER_VISITOR answers from one address an hour. The address is hashed
+    with a salt made at start-up and never written anywhere."""
+    if not client_ip:
+        return True
+    now = time.time() if now is None else now
+    if len(_seen) > 10000:
+        # Forget networks with no answer in the last hour, so the memory stays small
+        for k in [k for k, t in _seen.items() if not t or now - t[-1] > PER_VISITOR_SECONDS]:
+            del _seen[k]
+    key = hashlib.sha256((_SALT + client_ip).encode()).hexdigest()
+    times = _seen[key]
+    while times and now - times[0] > PER_VISITOR_SECONDS:
+        times.popleft()
+    if len(times) >= PER_VISITOR:
+        return False
+    times.append(now)
+    return True
+
+
+def _client_ip():
+    # Fly sets Fly-Client-Ip and Caddy passes it on; the app itself only sees the proxy
+    try:
+        return (st.context.headers.get("Fly-Client-Ip") or "").strip()
+    except Exception:
+        return ""
+
+
 def clean_answer(role, uses, features, idea, price, payments, email, consent):
     """The answer as it will be stored, or a message saying what to fix.
     Returns (answer_dict, None) or (None, message)."""
@@ -54,7 +100,7 @@ def clean_answer(role, uses, features, idea, price, payments, email, consent):
         return None, "Choose who you are."
     if price not in PRICES:
         return None, "Choose what you would pay a month, even if it is nothing."
-    email = (email or "").strip()
+    email = _plain(email or "").strip().lower()
     # Never kept for a school learner, whatever the browser sends
     if role == SCHOOL_LEARNER or not consent:
         email = ""
@@ -64,7 +110,7 @@ def clean_answer(role, uses, features, idea, price, payments, email, consent):
         "role": role,
         "uses": [u for u in uses if u in USES],
         "features": [f for f in features if f in FEATURES],
-        "feature_idea": (idea or "").strip()[:IDEA_MAX],
+        "feature_idea": _plain(idea or "").strip()[:IDEA_MAX],
         "price_band": price,
         "payment_methods": [p for p in payments if p in PAYMENTS],
         "email": email or None,
@@ -80,6 +126,8 @@ def render():
     )
     if st.session_state.get("survey_done"):
         notice("Thank you", "Your answers are saved. They go straight into deciding what is built next.")
+        if st.session_state.get("survey_email_dropped"):
+            st.info("Your email address was not saved, because the box was not ticked.")
         return
 
     role = st.radio("1. Who are you?", ROLES, index=None)
@@ -89,7 +137,8 @@ def render():
         features = st.multiselect("3. Which of these would you pay for? Choose any.", FEATURES,
                                   placeholder="Choose any that fit")
         idea = st.text_area("A feature you would love and would pay for (optional)", max_chars=IDEA_MAX,
-                            placeholder="Describe it in a sentence or two")
+                            placeholder="Describe it in a sentence or two",
+                            help="Please do not put your name or contact details here.")
         price = st.radio("4. What would you pay a month?", PRICES, index=None)
         payments = st.multiselect("5. How would you pay? Choose any.", PAYMENTS, placeholder="Choose any that fit")
         email, consent = "", False
@@ -108,18 +157,22 @@ def render():
     if problem:
         st.error(problem)
         return
-    if email and not consent:
-        st.info("Your email address was not saved, because the box was not ticked.")
+    if not visitor_allowed(_client_ip()):
+        st.error("Answers from your network have reached the limit for this hour. Thank you; please try "
+                 "again later if this is your first answer.")
+        return
     if not ANSWERS.take():
         st.error("Many people are answering right now. Wait a minute and press Send again; your answers are "
                  "still filled in.")
         return
     try:
         db.record_survey_response(**answer)
-    except Exception:
-        log.exception("Could not save a survey answer")
+    except Exception as e:
+        # The type only: the error text would carry the answer, email included, into the logs
+        log.error("Could not save a survey answer: %s", type(e).__name__)
         st.error("Your answers could not be saved because of a fault on our side. Please try again in a few "
                  "minutes.")
         return
     st.session_state["survey_done"] = True
+    st.session_state["survey_email_dropped"] = bool(email.strip()) and not consent and role != SCHOOL_LEARNER
     st.rerun()
