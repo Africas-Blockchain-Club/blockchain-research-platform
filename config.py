@@ -28,7 +28,7 @@ IMAGES_DIR = DATA_DIR / "data" / "images"
 
 # Bump on every release. The footer shows it so a screenshot always says
 # which build it came from.
-BUILD = "2026.12.05-1"
+BUILD = "2026.12.09-1"
 
 # Every write-up uses the first model; payers do not choose. Sonnet 5.5 was
 # chosen on 29 October 2026 after one bitcoin write-up each: Sonnet matched

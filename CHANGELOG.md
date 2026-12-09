@@ -2,6 +2,11 @@
 
 All notable changes, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions are build numbers (shown in the footer of every page).
 
+## 2026.12.09-1
+
+### Added
+- "Have your say" (`/app/survey`, linked in every footer): five questions on who people are, what they would use the platform for, which features they would pay for, what they would pay a month and how they would pay, plus a feature idea in their own words. It decides what a subscription offers before one is built. Anonymous by default: an email address is kept only when the person ticks the consent box, a school learner is never asked for one (POPIA, the Protection of Personal Information Act, needs a parent's consent for a child's details), and no IP address is stored. `scripts/survey_report.py` prints the counts and ideas, read-only; email addresses only with `--emails`. Tests: `tests/test_survey.py`.
+
 ## 2026.12.05-1
 
 ### Fixed

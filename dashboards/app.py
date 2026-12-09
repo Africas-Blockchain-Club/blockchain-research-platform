@@ -22,7 +22,7 @@ import db  # noqa: E402
 from config import ROOT_DIR, SETTINGS  # noqa: E402
 from dashboards.ui.components import footer  # noqa: E402
 from dashboards.ui.theme import apply_theme  # noqa: E402
-from dashboards.views import attack_cost, research  # noqa: E402
+from dashboards.views import attack_cost, research, survey  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -101,6 +101,7 @@ db.init_db()
 pages = [
     st.Page(research.render, title="Research", icon=":material/search:", url_path="research", default=True),
     st.Page(attack_cost.render, title="Attack cost", icon=":material/shield:", url_path="attack-cost"),
+    st.Page(survey.render, title="Have your say", icon=":material/forum:", url_path="survey"),
 ]
 st.navigation(pages, position="top").run()
 footer()
