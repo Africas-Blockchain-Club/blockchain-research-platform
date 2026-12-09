@@ -1,4 +1,5 @@
 """Shared page pieces. Every value that reaches HTML is escaped here."""
+import re
 from html import escape
 
 import streamlit as st
@@ -31,6 +32,49 @@ def one_line(value):
     """Text that came from a user, made safe to log: a line break in it could
     otherwise forge a second log entry."""
     return str(value).replace("\r", " ").replace("\n", " ")
+
+
+def scroll_here(name):
+    """Mark this spot and bring it into view once, so a phone user who taps a
+    button sees the progress and the result appear instead of a still screen:
+    on a narrow screen the cards stack and both land below the fold. Does
+    nothing when the spot is already near the top of the screen, and jumps
+    instead of gliding when the visitor has asked for reduced motion. Call it
+    only in the run that should scroll: each call scrolls once."""
+    import uuid
+
+    if not re.fullmatch(r"[a-z-]+", name):
+        raise ValueError("scroll_here takes a fixed name of lower-case letters and hyphens")
+    # A fresh id every call, so Streamlit inserts the element again and the script runs
+    spot = f"brp-at-{name}-{uuid.uuid4().hex[:8]}"
+    st.html(
+        f'<div id="{spot}" class="brp-scroll-spot"></div>'
+        "<script>(function () {"
+        f'var id = "{spot}", tries = 0, stopped = false;'
+        # A later spot (the results after the progress) takes over from this one
+        "window.brpScrollSpot = id;"
+        "function stop() { stopped = true; }"
+        # The visitor scrolling, tapping or pressing a key takes over at once
+        'window.addEventListener("wheel", stop, {once: true, passive: true});'
+        'window.addEventListener("touchstart", stop, {once: true, passive: true});'
+        'window.addEventListener("keydown", stop, {once: true});'
+        # A press on the scrollbar, on a computer
+        'window.addEventListener("mousedown", stop, {once: true});'
+        "function go() {"
+        "  var el = document.getElementById(id);"
+        "  if (stopped || !el || window.brpScrollSpot !== id) return;"
+        "  var top = el.getBoundingClientRect().top;"
+        "  if (top >= 0 && top <= window.innerHeight * 0.4) return;"
+        '  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;'
+        '  el.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "start"});'
+        # What follows the spot may still be arriving, leaving the page too short
+        # to scroll that far, so keep trying for up to eight seconds
+        "  if (++tries < 16) setTimeout(go, 500);"
+        "}"
+        "go();"
+        "})();</script>",
+        unsafe_allow_javascript=True,
+    )
 
 
 def page_header(kicker, title, lede=""):

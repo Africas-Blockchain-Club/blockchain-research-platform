@@ -15,7 +15,7 @@ import datetime
 import json
 import sys
 
-REVIEW_BY = datetime.date(2026, 10, 29)
+REVIEW_BY = datetime.date(2027, 3, 7)
 ACCEPTED_PACKAGE, ACCEPTED_VERSION = "pillow", "12.3.0"
 
 
