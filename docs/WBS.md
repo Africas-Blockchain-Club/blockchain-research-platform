@@ -516,7 +516,7 @@ flowchart TD
 |---|---|
 | Type | Work package |
 | Owner | Peter Manda |
-| Description | Lint and tests on every push and pull request, Python 3.10 and 3.12. |
+| Description | Lint and tests on every push and pull request, Python 3.11 and 3.12. |
 | Deliverables | .github/workflows/ci.yml |
 | Acceptance criteria | Green runs on main |
 | Milestones | Delivered |

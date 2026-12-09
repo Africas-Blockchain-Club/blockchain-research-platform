@@ -9,5 +9,5 @@ psycopg2-binary==2.9.13
 python-dotenv==1.2.4
 requests==2.34.2
 SQLAlchemy==2.0.54
-streamlit==1.65.0
+streamlit==1.68.0
 xhtml2pdf==0.2.24
